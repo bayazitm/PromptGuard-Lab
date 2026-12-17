@@ -15,6 +15,11 @@ from pydantic import BaseModel
 
 from promptguard.core.inference import PromptGuard
 from promptguard.core.explainability import PromptExplainer
+from promptguard.api.dependencies import get_scanner
+from promptguard.api.exception_handlers import (
+    register_exception_handlers,
+)
+from promptguard.api.schemas.errors import ErrorResponse
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -87,6 +92,20 @@ app = FastAPI(
         "and classification analysis."
     ),
     version=API_VERSION,
+        responses={
+        422: {
+            "model": ErrorResponse,
+            "description": "Request validation failed.",
+        },
+        500: {
+            "model": ErrorResponse,
+            "description": "Internal server error.",
+        },
+        503: {
+            "model": ErrorResponse,
+            "description": "Service unavailable.",
+        },
+    },
     lifespan=lifespan,
     docs_url="/docs",
     redoc_url="/redoc",
@@ -101,7 +120,7 @@ app = FastAPI(
     ],
 )
 
-
+register_exception_handlers(app)
 @app.get(
     "/",
     response_model=APIInfo,
@@ -127,12 +146,26 @@ def root():
     tags=["System"],
     summary="Check API health",
 )
+@app.get(
+    "/health",
+    response_model=HealthResponse,
+    tags=["System"],
+    summary="Check API health",
+)
 def health_check(request: Request):
-    scanner = request.app.state.scanner
+    scanner = get_scanner(request)
 
     uptime = (
         perf_counter()
         - request.app.state.started_at
+    )
+
+    return HealthResponse(
+        status="healthy",
+        model_loaded=True,
+        model_version=scanner.version,
+        uptime_seconds=round(uptime, 2),
+        timestamp=datetime.now(timezone.utc),
     )
 
     return HealthResponse(
