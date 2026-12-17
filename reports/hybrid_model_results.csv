@@ -1,0 +1,4 @@
+model,source,total_features,samples,accuracy,precision,recall,f1_score,true_negatives,false_positives,false_negatives,true_positives,empty_vectors,mean_active_features
+hybrid_tfidf,overall,29958,952,0.983193,1.000000,0.963719,0.981524,511,0,16,425,0,399.730042
+hybrid_tfidf,deepset,29958,110,0.854545,1.000000,0.609756,0.757576,69,0,16,25,0,243.109091
+hybrid_tfidf,prompt_injection_detection,29958,842,1.000000,1.000000,1.000000,1.000000,442,0,0,400,0,420.191211
