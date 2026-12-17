@@ -2,8 +2,8 @@ import pytest
 
 from scipy.special import expit
 
-from inference import PromptGuard
-from explainability import (
+from promptguard.core.inference import PromptGuard
+from promptguard.core.explainability import (
     PromptExplainer,
     ExplanationResult,
     FeatureContribution,

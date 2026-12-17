@@ -3,8 +3,8 @@ import pytest
 
 from dataclasses import FrozenInstanceError
 
-from model_config import SELECTED_MODEL
-from selected_model import predict_with_threshold
+from promptguard.core.model_config import SELECTED_MODEL
+from promptguard.core.selected_model import predict_with_threshold
 
 
 class MockModel:

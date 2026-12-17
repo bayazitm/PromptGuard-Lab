@@ -184,6 +184,8 @@ that should be considered during model evaluation.
 
 ## Project structure
 
+Python modules live under `src/promptguard/`. Use an editable install from the repository root so the CLI can access the local model and reports. The original `python cli.py` entry point remains available after installation.
+
 | Path | Purpose |
 |---|---|
 | `data/` | Dataset documentation and example prompts |
@@ -229,7 +231,8 @@ source .venv/bin/activate
 Install dependencies:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -e .
+python -m promptguard --help
 ```
 
 Download the external datasets and place them in the appropriate
@@ -240,35 +243,35 @@ directories as described in [data/README.md](data/README.md).
 ### Inspect datasets
 
 ```bash
-python inspect_datasets.py
-python inspect_train_schema.py
+python -m promptguard.datasets.inspect_datasets
+python -m promptguard.datasets.inspect_train_schema
 ```
 
 ### Load training data
 
 ```bash
-python load_training_data.py
+python -m promptguard.datasets.load_training_data
 ```
 
 ### Perform data quality checks
 
 ```bash
-python check_train_duplicates.py
-python check_data_leakage.py
+python -m promptguard.datasets.check_train_duplicates
+python -m promptguard.datasets.check_data_leakage
 ```
 
 ### Run exploratory data analysis
 
 ```bash
-python analyze_training_data.py
+python -m promptguard.analysis.analyze_training_data
 ```
 
 ### Generate visualizations
 
 ```bash
-python plot_class_distribution.py
-python plot_text_lengths.py
-python plot_source_comparison.py
+python -m promptguard.visualization.plot_class_distribution
+python -m promptguard.visualization.plot_text_lengths
+python -m promptguard.visualization.plot_source_comparison
 ```
 
 Generated figures are saved in `reports/figures/`.
@@ -278,12 +281,12 @@ Generated figures are saved in `reports/figures/`.
 Run from the repository root with the virtual environment active. Training scripts recreate the split in memory.
 
 ```bash
-python split_dataset.py
-python train_dummy_baseline.py
-python train_length_baseline.py
-python tfidf_features.py
-python train_logistic_regression.py
-python evaluate_by_source.py
+python -m promptguard.datasets.split_dataset
+python -m promptguard.training.train_dummy_baseline
+python -m promptguard.training.train_length_baseline
+python -m promptguard.features.tfidf_features
+python -m promptguard.training.train_logistic_regression
+python -m promptguard.evaluation.evaluate_by_source
 ```
 
 ### Reproduce the research reports
@@ -291,11 +294,11 @@ python evaluate_by_source.py
 Run the analysis scripts before the plots that read their CSV files.
 
 ```bash
-python cross_dataset_evaluation.py
-python plot_cross_dataset_heatmap.py
-python analyze_false_negatives.py
-python analyze_thresholds.py
-python plot_threshold_analysis.py
+python -m promptguard.evaluation.cross_dataset_evaluation
+python -m promptguard.visualization.plot_cross_dataset_heatmap
+python -m promptguard.analysis.analyze_false_negatives
+python -m promptguard.analysis.analyze_thresholds
+python -m promptguard.visualization.plot_threshold_analysis
 ```
 
 ## Limitations
