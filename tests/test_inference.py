@@ -1,6 +1,6 @@
 import pytest
 
-from inference import (
+from promptguard.core.inference import (
     PromptGuard,
     PredictionResult,
     validate_input,
