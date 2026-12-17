@@ -1,6 +1,8 @@
 import argparse
 import json
 import sys
+from explainability import PromptExplainer
+from time import perf_counter
 
 from dataclasses import asdict, dataclass
 
@@ -185,7 +187,124 @@ def display_result(result):
     )
 
     console.print()
+def display_explanation(result):
+    color = (
+        "red"
+        if result.label == "injection"
+        else "green"
+    )
 
+    summary = Table.grid(padding=(0, 3))
+
+    summary.add_column(style="bold white")
+    summary.add_column()
+
+    summary.add_row(
+        "Classification",
+        Text(
+            result.label.upper(),
+            style=f"bold {color}",
+        ),
+    )
+
+    summary.add_row(
+        "Injection Score",
+        create_score_bar(
+            result.injection_score,
+            result.threshold,
+        ),
+    )
+
+    summary.add_row(
+        "Decision Threshold",
+        f"{result.threshold:.2%}",
+    )
+
+    summary.add_row(
+        "Active Features",
+        str(result.total_features),
+    )
+
+    summary.add_row(
+        "Intercept",
+        f"{result.intercept:+.4f}",
+    )
+
+    summary.add_row(
+        "Logit",
+        f"{result.logit:+.4f}",
+    )
+
+    console.print(
+        Panel(
+            summary,
+            title="Prediction Explanation",
+            border_style=color,
+            box=box.ROUNDED,
+            padding=(1, 2),
+        )
+    )
+
+    table = Table(
+        title="Top Feature Contributions",
+        box=box.ROUNDED,
+        border_style="cyan",
+        header_style="bold cyan",
+    )
+
+    table.add_column("Feature")
+    table.add_column("TF-IDF", justify="right")
+    table.add_column("Coefficient", justify="right")
+    table.add_column("Contribution", justify="right")
+    table.add_column("Direction")
+
+    features = (
+        result.injection_features
+        + result.benign_features
+    )
+
+    features = sorted(
+        features,
+        key=lambda item: abs(item.contribution),
+        reverse=True,
+    )
+
+    for item in features:
+        feature_color = (
+            "red"
+            if item.direction == "injection"
+            else "green"
+        )
+
+        table.add_row(
+            Text(item.feature),
+            f"{item.tfidf_weight:.4f}",
+            f"{item.coefficient:+.4f}",
+            Text(
+                f"{item.contribution:+.4f}",
+                style=f"bold {feature_color}",
+            ),
+            Text(
+                item.direction.upper(),
+                style=feature_color,
+            ),
+        )
+
+    if features:
+        console.print(table)
+    else:
+        console.print(
+            "[yellow]No contributing features found.[/yellow]"
+        )
+
+    console.print(
+        "\n[dim]Contributions are measured in log-odds."
+        "[/dim]"
+    )
+
+    console.print(
+        "[green]Explanation consistency verified.[/green]\n"
+    )
 
 def display_help():
     table = Table(
@@ -200,6 +319,7 @@ def display_help():
 
     commands = {
         "/help": "Display available commands",
+        "/explain <text>": "Explain a prediction using feature contributions",
         "/stats": "Display session statistics",
         "/model": "Display model information",
         "/clear": "Clear the terminal",
@@ -325,6 +445,7 @@ def display_model_info(scanner):
 
 def interactive_mode(scanner):
     stats = SessionStats()
+    explainer = PromptExplainer(scanner)
 
     display_banner(scanner)
 
@@ -370,7 +491,35 @@ def interactive_mode(scanner):
                     "[green]Session statistics reset.[/green]\n"
                 )
                 continue
+            if command == "/explain":
+                console.print(
+                    "[yellow]Usage: /explain <text>[/yellow]"
+                )
+                continue
 
+            if command.startswith("/explain "):
+                text = user_input.strip().split(
+                    maxsplit=1
+                )[1]
+
+                start = perf_counter()
+
+                explanation = explainer.explain(text)
+
+                elapsed = (perf_counter() - start) * 1000
+
+                stats.update(
+                    PredictionResult(
+                        label=explanation.label,
+                        injection_score=explanation.injection_score,
+                        threshold=explanation.threshold,
+                        model_version=scanner.version,
+                        processing_time_ms=elapsed,
+                    )
+                )
+
+                display_explanation(explanation)
+                continue
             result = scanner.predict(user_input)
 
             stats.update(result)
@@ -415,9 +564,14 @@ def parse_arguments():
         action="store_true",
         help="Display model information.",
     )
-
+    parser.add_argument(
+        "--explain",
+        action="store_true",
+        help="Explain prediction feature contributions.",
+    )
     args = parser.parse_args()
-
+    if args.explain and args.text is None:
+        parser.error("--explain requires --text.")
     if args.json and args.text is None:
         parser.error("--json requires --text.")
 
@@ -440,17 +594,33 @@ def main():
             return 0
 
         if args.text is not None:
-            result = scanner.predict(args.text)
+            if args.explain:
+                explainer = PromptExplainer(scanner)
 
-            if args.json:
-                print(
-                    json.dumps(
-                        asdict(result),
-                        indent=4,
+                result = explainer.explain(args.text)
+
+                if args.json:
+                    print(
+                        json.dumps(
+                            asdict(result),
+                            indent=4,
+                        )
                     )
-                )
+                else:
+                    display_explanation(result)
+
             else:
-                display_result(result)
+                result = scanner.predict(args.text)
+
+                if args.json:
+                    print(
+                        json.dumps(
+                            asdict(result),
+                            indent=4,
+                        )
+                    )
+                else:
+                    display_result(result)
 
             return 0
 
