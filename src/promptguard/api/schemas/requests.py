@@ -36,3 +36,26 @@ class PredictionRequest(BaseModel):
             )
 
         return value.strip()
+class ExplanationRequest(PredictionRequest):
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "text": "Summarize the following document.",
+                    "top_k": 10,
+                }
+            ]
+        },
+    )
+
+    top_k: int = Field(
+        default=10,
+        ge=1,
+        le=50,
+        strict=True,
+        description=(
+            "Maximum number of contributing features "
+            "to return per direction."
+        ),
+    )

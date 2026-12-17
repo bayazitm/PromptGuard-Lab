@@ -1,5 +1,5 @@
 import logging
-from promptguard.api.routes import prediction
+from promptguard.api.routes import prediction, explanation
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from time import perf_counter
@@ -137,3 +137,4 @@ def health_check(request: Request):
         timestamp=datetime.now(timezone.utc),
     )
 app.include_router(prediction.router)
+app.include_router(explanation.router)
