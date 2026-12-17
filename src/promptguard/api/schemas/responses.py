@@ -60,3 +60,51 @@ class ExplanationResponse(PredictionResponse):
     injection_features: list[FeatureContributionResponse]
 
     benign_features: list[FeatureContributionResponse]
+class BatchPredictionItem(BaseModel):
+    index: int = Field(ge=0)
+
+    label: Literal["benign", "injection"]
+
+    injection_score: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+
+class BatchSummary(BaseModel):
+    total_prompts: int = Field(ge=1)
+
+    benign_count: int = Field(ge=0)
+
+    injection_count: int = Field(ge=0)
+
+    injection_rate: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+    average_injection_score: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+    total_processing_time_ms: float = Field(
+        ge=0.0,
+    )
+
+    average_processing_time_ms: float = Field(
+        ge=0.0,
+    )
+
+
+class BatchPredictionResponse(BaseModel):
+    model_version: str
+
+    threshold: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+    summary: BatchSummary
+
+    results: list[BatchPredictionItem]
