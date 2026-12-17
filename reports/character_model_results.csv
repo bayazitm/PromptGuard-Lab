@@ -1,0 +1,4 @@
+source,samples,accuracy,precision,recall,f1_score,true_negatives,false_positives,false_negatives,true_positives,empty_vectors,mean_active_features
+overall,952,0.983193,1.000000,0.963719,0.981524,511,0,16,425,0,361.827731
+deepset,110,0.854545,1.000000,0.609756,0.757576,69,0,16,25,0,226.000000
+prompt_injection_detection,842,1.000000,1.000000,1.000000,1.000000,442,0,0,400,0,379.572447
