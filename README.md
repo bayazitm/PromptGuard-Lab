@@ -1,5 +1,7 @@
 # PromptGuard Lab
 
+[![CI](https://github.com/bayazitm/PromptGuard-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bayazitm/PromptGuard-Lab/actions/workflows/ci.yml)
+
 PromptGuard Lab is a local Python CLI and a set of reproducible experiments for detecting prompt injection. It labels text as `benign` or `injection` and shows which words and phrases influenced the decision.
 
 **How well does a detector generalize beyond validation data?** The selected classifier scored **99.66% F1 on validation** and **88.60% F1 on the held-out test set**. On 1,345 test prompts it missed 117 injections and flagged 77 benign prompts.
@@ -153,6 +155,8 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
+GitHub Actions checks the installed CLI and runs the test suite on Ubuntu with Python 3.14 on every push and on pull requests targeting `main`.
+
 The local Windows run passed 65 tests covering inference, model configuration, explanations and CLI behavior.
 
 For training and evaluation, download the raw files separately using [dataset sources and licenses](data/README.md). Place Deepset's `train-*.parquet` and `test-*.parquet` under `data/deepset/` and the PID file at `data/prompt_injection_detection/prompt_injection_dataset.csv`.
@@ -192,4 +196,4 @@ python -m promptguard.visualization.plot_final_results
 
 The injection score is not a calibrated probability. A text classifier cannot determine whether a downstream application will follow an instruction. The validation–test gap warrants further study of template reuse, vocabulary and source differences; the current experiments do not establish a single cause.
 
-Planned work includes continuous integration, a FastAPI service and a web dashboard. Future model changes need a fresh independent evaluation set.
+Planned work includes a FastAPI service and a web dashboard. Future model changes need a fresh independent evaluation set.
