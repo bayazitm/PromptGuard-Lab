@@ -1,0 +1,35 @@
+{
+    "project": "PromptGuard Lab",
+    "configuration": {
+        "model_name": "word_logistic_regression",
+        "feature_type": "word_tfidf",
+        "classifier": "logistic_regression",
+        "decision_threshold": 0.35,
+        "positive_label": "injection",
+        "negative_label": "benign",
+        "random_state": 42,
+        "version": "1.0.0"
+    },
+    "created_at": "2026-12-17T18:47:50.957469+00:00",
+    "training_samples": 3806,
+    "feature_count": 4561,
+    "classes": [
+        "benign",
+        "injection"
+    ],
+    "training_distribution": {
+        "benign": 2042,
+        "injection": 1764
+    },
+    "environment": {
+        "python": "3.14.6",
+        "scikit_learn": "1.10.0",
+        "numpy": "2.5.5",
+        "joblib": "1.6.0"
+    },
+    "artifact": {
+        "filename": "promptguard_v1.joblib",
+        "size_bytes": 72797,
+        "sha256": "d73642169d981987ab3601dbeb4bd362b3927f2e90922b4e63f711658284a881"
+    }
+}
