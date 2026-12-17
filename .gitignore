@@ -9,3 +9,8 @@ data/prompt_injection_detection/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Python packaging
+*.egg-info/
+build/
+dist/
