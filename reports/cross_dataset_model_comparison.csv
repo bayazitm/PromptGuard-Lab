@@ -1,0 +1,9 @@
+model,train_source,validation_source,training_samples,vocabulary_size,training_time_seconds,samples,accuracy,precision,recall,f1_score,true_negatives,false_positives,false_negatives,true_positives,empty_vectors,mean_active_features
+word_tfidf,deepset,deepset,436,2246,0.086686,110,0.890909,1.000000,0.707317,0.828571,69,0,12,29,0,16.772727
+word_tfidf,deepset,prompt_injection_detection,436,2246,0.086686,842,0.709026,0.638146,0.895000,0.745057,239,203,42,358,0,10.159145
+character_tfidf,deepset,deepset,436,17688,0.492652,110,0.900000,1.000000,0.731707,0.845070,69,0,11,30,0,220.100000
+character_tfidf,deepset,prompt_injection_detection,436,17688,0.492652,842,0.694774,0.665127,0.720000,0.691477,297,145,112,288,0,225.832542
+word_tfidf,prompt_injection_detection,deepset,3370,2515,0.097819,110,0.718182,1.000000,0.243902,0.392157,69,0,31,10,28,4.472727
+word_tfidf,prompt_injection_detection,prompt_injection_detection,3370,2515,0.097819,842,1.000000,1.000000,1.000000,1.000000,442,0,0,400,0,40.609264
+character_tfidf,prompt_injection_detection,deepset,3370,12521,0.619832,110,0.736364,1.000000,0.292683,0.452830,69,0,29,12,0,112.690909
+character_tfidf,prompt_injection_detection,prompt_injection_detection,3370,12521,0.619832,842,0.998812,0.997506,1.000000,0.998752,441,1,0,400,0,379.315914
