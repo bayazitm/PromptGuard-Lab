@@ -5,3 +5,7 @@ __pycache__/
 data/deepset/
 data/lakera_gandalf/
 data/prompt_injection_detection/
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
