@@ -3,6 +3,7 @@ from promptguard.api.routes import (
     prediction,
     explanation,
     batch,
+    model,
 )
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -143,3 +144,4 @@ def health_check(request: Request):
 app.include_router(prediction.router)
 app.include_router(explanation.router)
 app.include_router(batch.router)
+app.include_router(model.router)

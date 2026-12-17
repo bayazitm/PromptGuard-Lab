@@ -108,3 +108,40 @@ class BatchPredictionResponse(BaseModel):
     summary: BatchSummary
 
     results: list[BatchPredictionItem]
+
+class TrainingDistribution(BaseModel):
+    benign: int = Field(ge=0)
+    injection: int = Field(ge=0)
+
+
+class FeatureConfiguration(BaseModel):
+    method: str
+    feature_count: int = Field(ge=1)
+    ngram_range: tuple[int, int]
+    lowercase: bool
+    normalization: str
+
+
+class ModelInformationResponse(BaseModel):
+    name: str
+    version: str
+    classifier: str
+
+    decision_threshold: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+    classes: list[str]
+
+    training_samples: int = Field(ge=1)
+
+    training_distribution: TrainingDistribution
+
+    features: FeatureConfiguration
+
+    model_size_bytes: int = Field(ge=1)
+
+    max_input_length: int = Field(ge=1)
+
+    max_batch_size: int = Field(ge=1)
