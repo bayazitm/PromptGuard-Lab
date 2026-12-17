@@ -4,6 +4,7 @@ from promptguard.api.routes import (
     explanation,
     batch,
     model,
+    metrics,
 )
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -145,3 +146,4 @@ app.include_router(prediction.router)
 app.include_router(explanation.router)
 app.include_router(batch.router)
 app.include_router(model.router)
+app.include_router(metrics.router)

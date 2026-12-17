@@ -145,3 +145,60 @@ class ModelInformationResponse(BaseModel):
     max_input_length: int = Field(ge=1)
 
     max_batch_size: int = Field(ge=1)
+
+class ConfusionMatrixResponse(BaseModel):
+    true_negatives: int = Field(ge=0)
+    false_positives: int = Field(ge=0)
+    false_negatives: int = Field(ge=0)
+    true_positives: int = Field(ge=0)
+
+
+class PerformanceMetrics(BaseModel):
+    accuracy: float = Field(ge=0.0, le=1.0)
+    precision: float = Field(ge=0.0, le=1.0)
+    recall: float = Field(ge=0.0, le=1.0)
+    f1_score: float = Field(ge=0.0, le=1.0)
+
+    roc_auc: float = Field(ge=0.0, le=1.0)
+
+    average_precision: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+    false_positive_rate: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+    false_negative_rate: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+
+class DatasetEvaluation(BaseModel):
+    source: str
+
+    samples: int = Field(ge=1)
+
+    metrics: PerformanceMetrics
+
+    confusion_matrix: ConfusionMatrixResponse
+
+
+class ModelMetricsResponse(BaseModel):
+    model_name: str
+
+    model_version: str
+
+    evaluation_type: Literal["held_out_test"]
+
+    decision_threshold: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+    overall: DatasetEvaluation
+
+    datasets: list[DatasetEvaluation]
