@@ -1,0 +1,10 @@
+model,feature_type,source,feature_count,training_time_seconds,training_accuracy,samples,accuracy,precision,recall,f1_score,true_negatives,false_positives,false_negatives,true_positives,empty_vectors,mean_active_features
+multinomial_nb,word_tfidf,overall,4561,0.114122,0.989490,952,0.980042,0.988426,0.968254,0.978236,506,5,14,427,0,37.902311
+multinomial_nb,word_tfidf,deepset,4561,0.114122,0.989490,110,0.836364,0.870968,0.658537,0.750000,65,4,14,27,0,17.109091
+multinomial_nb,word_tfidf,prompt_injection_detection,4561,0.114122,0.989490,842,0.998812,0.997506,1.000000,0.998752,441,1,0,400,0,40.618765
+multinomial_nb,character_tfidf,overall,25397,0.685838,0.983973,952,0.978992,0.992974,0.961451,0.976959,508,3,17,424,0,361.827731
+multinomial_nb,character_tfidf,deepset,25397,0.685838,0.983973,110,0.827273,0.923077,0.585366,0.716418,67,2,17,24,0,226.000000
+multinomial_nb,character_tfidf,prompt_injection_detection,25397,0.685838,0.983973,842,0.998812,0.997506,1.000000,0.998752,441,1,0,400,0,379.572447
+multinomial_nb,hybrid_tfidf,overall,29958,0.770161,0.984761,952,0.978992,0.990676,0.963719,0.977011,507,4,16,425,0,399.730042
+multinomial_nb,hybrid_tfidf,deepset,29958,0.770161,0.984761,110,0.827273,0.892857,0.609756,0.724638,66,3,16,25,0,243.109091
+multinomial_nb,hybrid_tfidf,prompt_injection_detection,29958,0.770161,0.984761,842,0.998812,0.997506,1.000000,0.998752,441,1,0,400,0,420.191211
