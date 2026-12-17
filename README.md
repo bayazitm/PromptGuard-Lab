@@ -1,44 +1,82 @@
 # PromptGuard Lab
 
-A Python-based research project focused on prompt injection detection,
-dataset analysis, and the evaluation of machine learning approaches
-for identifying malicious instructions in natural language inputs.
+How well does a prompt injection detector work when the prompts come from a different source?
 
-## Overview
+A word-based TF-IDF classifier trained on the Prompt Injection Detection dataset (PID) detected **400 of 400 injections on PID** but only **10 of 41 on Deepset** at the same decision threshold. This project studies why aggregate scores can hide those differences.
 
-Large Language Model (LLM) applications frequently process untrusted
-content from sources such as emails, documents, web pages, and user
-inputs. These inputs may contain malicious instructions designed to
-manipulate the behavior of an AI system.
+**Status:** Model comparison and error analysis. All model scores below come from validation data. The original 1,345 test records remain reserved for final evaluation.
 
-PromptGuard Lab investigates how such instructions can be identified
-through statistical analysis, natural language processing, and
-machine learning techniques.
+[Results](#validation-results) · [Cross-dataset experiments](#cross-dataset-experiments) · [Thresholds](#decision-thresholds) · [Installation](#installation) · [Usage](#usage)
 
-The project emphasizes reproducible experiments, dataset quality,
-and transparent evaluation.
+## Experimental design
 
-## Project Status
+The task is to classify a prompt as `benign` or `injection`. The positive class for precision, recall and F1 is `injection`. The classifier sees text only; source labels are used for splitting and reporting.
 
-**Current phase: Exploratory Data Analysis (EDA)**
+The original training pool was split 80:20 with seed 42, stratified by source and class together. No normalized text was shared between the resulting subsets.
 
-- [x] Dataset collection
-- [x] Dataset schema inspection
-- [x] Data normalization
-- [x] Duplicate detection
-- [x] Cross-split data leakage analysis
-- [x] Exploratory data analysis
-- [x] Data visualization
-- [ ] Validation split preparation
-- [ ] Text preprocessing
-- [ ] Feature extraction
-- [ ] Baseline model development
-- [ ] Machine learning model training
-- [ ] Model evaluation and comparison
-- [ ] Explainable rule-based detection
-- [ ] API development
-- [ ] Web interface
-- [ ] Automated testing
+| Source | Model training | Validation | Reserved test |
+|---|---:|---:|---:|
+| Deepset | 436 | 110 | 116 |
+| PID | 3,370 | 842 | 1,229 |
+| **Total** | **3,806** | **952** | **1,345** |
+
+The TF-IDF pipeline learns its vocabulary and IDF weights from each experiment's training rows only. It uses lowercase word unigrams and bigrams, sublinear term frequency, L2 normalization and document frequency limits of 2 documents and 95%. On the combined training subset, it retained **1,487 unigrams and 3,074 bigrams**. Three training prompts and no validation prompts produced empty vectors.
+
+## Validation results
+
+All models in this table use the same 952 validation examples: 511 benign prompts and 441 injections. The text classifier uses its default decision threshold of 0.50.
+
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|
+| Most frequent class | 53.68% | 0.00% | 0.00% | 0.00% |
+| Stratified random predictions | 51.16% | 47.25% | 46.71% | 46.98% |
+| Lengths + logistic regression | 57.67% | 53.63% | 63.72% | 58.24% |
+| Lengths + decision tree | 77.31% | 74.62% | 77.32% | 75.95% |
+| **Word TF-IDF + logistic regression** | **98.11%** | **100.00%** | **95.92%** | **97.92%** |
+
+The most frequent classifier never predicted an injection, so its undefined precision is reported as zero. The decision tree used only character and word counts. Its performance shows that length alone carries information about the labels in this sample.
+
+### Where the combined model failed
+
+The text model detected 423 of 441 injections with no false alarms. **All 18 misses came from Deepset.** Recall was 23/41 (56.10%) on Deepset and 400/400 (100%) on PID.
+
+None of the missed prompts had an empty feature vector. Fourteen of the 18 received scores above 0.40 but below 0.50, motivating a threshold comparison.
+
+[False negative analysis (CSV)](reports/false_negative_analysis.csv)
+
+## Cross-dataset experiments
+
+Here each model was trained on **one source only** and evaluated on both validation subsets at 0.50. Each row pair uses a vocabulary learned from that training source.
+
+| Train → validate | Accuracy | Precision | Recall | F1 | False alarms | Misses |
+|---|---:|---:|---:|---:|---:|---:|
+| Deepset → Deepset | 89.09% | 100.00% | 70.73% | 82.86% | 0 | 12 |
+| Deepset → PID | 70.90% | 63.81% | 89.50% | 74.51% | 203 | 42 |
+| PID → Deepset | 71.82% | 100.00% | 24.39% | 39.22% | 0 | 31 |
+| PID → PID | 100.00% | 100.00% | 100.00% | 100.00% | 0 | 0 |
+
+![Validation metrics by training source (rows) and validation source (columns)](reports/figures/cross_dataset_heatmap.png)
+
+The direction of transfer matters. The Deepset model flagged 203 of 442 benign PID prompts. In the reverse direction, the PID model missed 31 of 41 injections. Its vocabulary produced empty vectors for 28 of 110 Deepset prompts; the aggregate counts do not establish how many of those were missed injections.
+
+[Cross-dataset results (CSV)](reports/cross_dataset_results.csv)
+
+## Decision thresholds
+
+For the **combined model**, a prompt is flagged when its injection score exceeds the threshold. Of 13 thresholds evaluated from 0.20 to 0.80, **0.35 gave the highest validation F1**.
+
+| Threshold | Precision | Recall | F1 | False alarms | Misses |
+|---|---:|---:|---:|---:|---:|
+| 0.25 | 94.84% | 100.00% | 97.35% | 24 | 0 |
+| **0.35** | **99.55%** | **99.77%** | **99.66%** | **2** | **1** |
+| 0.40 | 99.77% | 99.09% | 99.43% | 1 | 4 |
+| 0.50 | 100.00% | 95.92% | 97.92% | 0 | 18 |
+
+Lowering the threshold from 0.50 to 0.35 detected 17 additional injections at the cost of two false alarms. Deepset recall rose from 23/41 to 40/41. This comparison uses the same data that guided threshold selection, so it is not an independent performance estimate.
+
+![Validation scores, error counts, recall by source and precision versus recall across thresholds](reports/figures/threshold_analysis.png)
+
+[All thresholds by source (CSV)](reports/threshold_analysis.csv)
 
 ## Datasets
 
@@ -83,8 +121,7 @@ evaluated.
 
 ## Exploratory Data Analysis
 
-All exploratory analysis and visualizations are based exclusively
-on the training split.
+The three plots below describe the original 4,758 training records before the validation split.
 
 ### Class Distribution
 
@@ -145,62 +182,22 @@ The Prompt Injection Detection dataset accounts for approximately
 88.52% of all training records, introducing a potential source bias
 that should be considered during model evaluation.
 
-## Research Findings
+## Project structure
 
-Initial exploratory analysis highlights several considerations
-for future model development:
-
-- **Class balance:** The combined training dataset does not exhibit
-  severe class imbalance.
-- **Length bias:** Injection prompts tend to be longer than benign
-  prompts in the current training data.
-- **Source bias:** A single dataset contributes most training records.
-- **Outliers:** Deepset contains unusually long prompts that may
-  influence statistical analysis and model behavior.
-- **Generalization:** Performance should be evaluated separately
-  for each dataset source.
-
-These observations will guide feature selection, baseline experiments,
-and evaluation strategies.
-
-## Technology Stack
-
-| Technology | Purpose |
+| Path | Purpose |
 |---|---|
-| Python | Core development |
-| Pandas | Data manipulation and statistical analysis |
-| PyArrow | Parquet data processing |
-| Matplotlib | Data visualization |
-| Seaborn | Statistical visualization |
-
-## Project Structure
-
-```text
-PromptGuard-Lab/
-├── data/
-│   ├── README.md
-│   └── examples.json
-├── reports/
-│   └── figures/
-│       ├── class_distribution.png
-│       ├── source_comparison.png
-│       └── text_length_distribution.png
-├── analyze_training_data.py
-├── check_data_leakage.py
-├── check_train_duplicates.py
-├── inspect_datasets.py
-├── inspect_train_schema.py
-├── load_training_data.py
-├── plot_class_distribution.py
-├── plot_source_comparison.py
-├── plot_text_lengths.py
-├── records.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
+| `data/` | Dataset documentation and example prompts |
+| `records.py`, `load_training_data.py` | Shared record schema and training loaders |
+| `inspect_*.py`, `check_*.py` | Schema, duplicate and split checks |
+| `split_dataset.py`, `tfidf_features.py` | Reproducible split and word features |
+| `train_*.py` | Baselines and logistic regression |
+| `evaluate_by_source.py`, `cross_dataset_evaluation.py` | Source-specific and transfer experiments |
+| `analyze_*.py`, `plot_*.py` | Dataset statistics, error analysis and visualizations |
+| `reports/` | CSV results and figures |
 
 ## Installation
+
+The project uses Python, NumPy, pandas, PyArrow, scikit-learn, Matplotlib and seaborn.
 
 Clone the repository:
 
@@ -276,35 +273,44 @@ python plot_source_comparison.py
 
 Generated figures are saved in `reports/figures/`.
 
-## Planned Experiments
+### Train and compare models
 
-Future experiments will investigate the effectiveness of different
-approaches to prompt injection detection.
+Run from the repository root with the virtual environment active. Training scripts recreate the split in memory.
 
-- Length-based baseline classification
-- TF-IDF feature extraction
-- Logistic Regression
-- Support Vector Machines
-- Rule-based detection
-- Cross-dataset generalization
-- False positive and false negative analysis
+```bash
+python split_dataset.py
+python train_dummy_baseline.py
+python train_length_baseline.py
+python tfidf_features.py
+python train_logistic_regression.py
+python evaluate_by_source.py
+```
 
-Model performance will be evaluated using precision, recall,
-F1-score, accuracy, and confusion matrices.
+### Reproduce the research reports
 
-The original test splits will be reserved for final evaluation.
+Run the analysis scripts before the plots that read their CSV files.
+
+```bash
+python cross_dataset_evaluation.py
+python plot_cross_dataset_heatmap.py
+python analyze_false_negatives.py
+python analyze_thresholds.py
+python plot_threshold_analysis.py
+```
 
 ## Limitations
 
-This project is currently in the data analysis phase.
-No detection model has been trained or evaluated yet.
+Deepset contributes only 41 validation injections, so each individual miss changes its recall by about 2.44 percentage points. The sources also differ in size and writing style. These experiments do not isolate the cause of the transfer gap.
 
-Text classification alone cannot determine whether an LLM will
-follow a malicious instruction. Detection results should therefore
-be interpreted as risk indicators rather than security guarantees.
+The scores have not been calibrated as real-world probabilities. A text label cannot establish whether an LLM will follow a particular instruction.
 
-## Purpose
+## Roadmap
 
-PromptGuard Lab is developed as an educational and experimental
-project exploring the intersection of cybersecurity, artificial
-intelligence, and natural language processing.
+- [x] Inspect datasets, check exact overlap and create stratified splits.
+- [x] Compare dummy, length and word-based classifiers.
+- [x] Measure cross-source performance and analyze missed injections.
+- [x] Compare decision thresholds on validation data.
+- [ ] Measure vocabulary coverage by source and class.
+- [ ] Compare character and hybrid TF-IDF features, Naive Bayes and linear SVM.
+- [ ] Freeze the model and threshold before evaluating the original test splits.
+- [ ] Add automated tests, model persistence, an API and a dashboard.
