@@ -1,11 +1,4 @@
 import logging
-from promptguard.api.routes import (
-    prediction,
-    explanation,
-    batch,
-    model,
-    metrics,
-)
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from time import perf_counter
@@ -13,13 +6,21 @@ from time import perf_counter
 from fastapi import FastAPI, Request
 from pydantic import BaseModel
 
-from promptguard.core.inference import PromptGuard
-from promptguard.core.explainability import PromptExplainer
 from promptguard.api.dependencies import get_scanner
 from promptguard.api.exception_handlers import (
     register_exception_handlers,
 )
+from promptguard.api.routes import (
+    batch,
+    explanation,
+    metrics,
+    model,
+    prediction,
+)
 from promptguard.api.schemas.errors import ErrorResponse
+from promptguard.api.security import configure_security
+from promptguard.core.explainability import PromptExplainer
+from promptguard.core.inference import PromptGuard
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -84,7 +85,7 @@ async def lifespan(app: FastAPI):
         logger.info("Shutdown completed.")
 
 
-app = FastAPI(
+api = FastAPI(
     title="PromptGuard Lab API",
     description=(
         "A machine learning-based REST API for prompt "
@@ -92,7 +93,7 @@ app = FastAPI(
         "and classification analysis."
     ),
     version=API_VERSION,
-        responses={
+    responses={
         422: {
             "model": ErrorResponse,
             "description": "Request validation failed.",
@@ -113,15 +114,16 @@ app = FastAPI(
     openapi_tags=[
         {
             "name": "System",
-            "description": (
-                "API information and service health."
-            ),
+            "description": "API information and service health.",
         },
     ],
 )
 
-register_exception_handlers(app)
-@app.get(
+
+register_exception_handlers(api)
+
+
+@api.get(
     "/",
     response_model=APIInfo,
     tags=["System"],
@@ -140,13 +142,7 @@ def root():
     )
 
 
-@app.get(
-    "/health",
-    response_model=HealthResponse,
-    tags=["System"],
-    summary="Check API health",
-)
-@app.get(
+@api.get(
     "/health",
     response_model=HealthResponse,
     tags=["System"],
@@ -155,10 +151,7 @@ def root():
 def health_check(request: Request):
     scanner = get_scanner(request)
 
-    uptime = (
-        perf_counter()
-        - request.app.state.started_at
-    )
+    uptime = perf_counter() - request.app.state.started_at
 
     return HealthResponse(
         status="healthy",
@@ -168,15 +161,12 @@ def health_check(request: Request):
         timestamp=datetime.now(timezone.utc),
     )
 
-    return HealthResponse(
-        status="healthy",
-        model_loaded=scanner is not None,
-        model_version=scanner.version,
-        uptime_seconds=round(uptime, 2),
-        timestamp=datetime.now(timezone.utc),
-    )
-app.include_router(prediction.router)
-app.include_router(explanation.router)
-app.include_router(batch.router)
-app.include_router(model.router)
-app.include_router(metrics.router)
+
+api.include_router(prediction.router)
+api.include_router(explanation.router)
+api.include_router(batch.router)
+api.include_router(model.router)
+api.include_router(metrics.router)
+
+
+app = configure_security(api)
