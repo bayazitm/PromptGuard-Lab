@@ -1,0 +1,4 @@
+model,version,threshold,source,samples,accuracy,precision,recall,f1_score,true_negatives,false_positives,false_negatives,true_positives,roc_auc,average_precision,false_positive_rate,false_negative_rate
+word_logistic_regression,1.0.0,0.35000000,overall,1345,0.85576208,0.90734055,0.86567164,0.88601645,397,77,117,754,0.95077558,0.97254678,0.16244726,0.13432836
+word_logistic_regression,1.0.0,0.35000000,deepset,116,0.84482759,0.95652174,0.73333333,0.83018868,54,2,16,44,0.91934524,0.93861053,0.03571429,0.26666667
+word_logistic_regression,1.0.0,0.35000000,prompt_injection_detection,1229,0.85679414,0.90445860,0.87546239,0.88972431,343,75,101,710,0.95297760,0.97491528,0.17942584,0.12453761
