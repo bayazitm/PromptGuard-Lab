@@ -1,0 +1,5 @@
+train_source,validation_source,training_samples,validation_samples,vocabulary_size,empty_vectors,accuracy,precision,recall,f1_score,true_negatives,false_positives,false_negatives,true_positives
+deepset,deepset,436,110,2246,0,0.890909,1.000000,0.707317,0.828571,69,0,12,29
+deepset,prompt_injection_detection,436,842,2246,0,0.709026,0.638146,0.895000,0.745057,239,203,42,358
+prompt_injection_detection,deepset,3370,110,2515,28,0.718182,1.000000,0.243902,0.392157,69,0,31,10
+prompt_injection_detection,prompt_injection_detection,3370,842,2515,0,1.000000,1.000000,1.000000,1.000000,442,0,0,400
