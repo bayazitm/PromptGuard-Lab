@@ -2,35 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ArrowUpRight, BookOpen, Menu, PanelLeft, RefreshCw, X } from 'lucide-react'
 import { cn } from '../../utils/cn'
-import { base, pages, repo } from '../../navigation'
+import { useHealth } from '../../hooks/useHealth'
+import { apiBase } from '../../services/api'
+import { pages, repo } from '../../navigation'
 
 function Connection() {
-  const [status, setStatus] = useState('Checking')
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    const check = async () => {
-      try {
-        const res = await fetch(base + '/health', {
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)]),
-          cache: 'no-store',
-        })
-        const data = res.ok && await res.json()
-        if (!controller.signal.aborted)
-          setStatus(data.status === 'healthy' && data.model_loaded === true ? 'Online' : 'Offline')
-      } catch {
-        if (!controller.signal.aborted) setStatus('Offline')
-      }
-    }
-    void check()
-    const id = window.setInterval(check, 30000)
-    return () => { controller.abort(); clearInterval(id) }
-  }, [attempt])
+  const { status, refresh } = useHealth()
   return (
-    <button type="button" title="Check API connection" onClick={() => {
-      setStatus('Checking')
-      setAttempt(n => n + 1)
-    }} className="flex cursor-pointer items-center gap-2 py-3 text-xs text-muted hover:text-ink">
+    <button type="button" title="Check API connection" onClick={refresh} className="flex cursor-pointer items-center gap-2 py-3 text-xs text-muted hover:text-ink">
       <span className={cn('size-2 rounded-full bg-muted', status === 'Online' && 'bg-benign', status === 'Offline' && 'bg-amber-400')} />
       <span aria-live="polite">API {status}</span>
       <RefreshCw size={13} aria-hidden="true" />
@@ -61,7 +40,7 @@ function Sidebar({ compact = false, close }: { compact?: boolean; close?: () => 
         ))}
       </nav>
       <div className="mt-auto p-3 pt-10">
-        <a href={base + '/docs'} target="_blank" rel="noreferrer" title="API Documentation" aria-label="API Documentation"
+        <a href={apiBase + '/docs'} target="_blank" rel="noreferrer" title="API Documentation" aria-label="API Documentation"
           className="flex items-center gap-3 border-t border-line px-3 py-5 text-sm text-muted hover:text-brand">
           <BookOpen size={18}/>{!compact && <>API Documentation <ArrowUpRight size={15}/></>}
         </a>

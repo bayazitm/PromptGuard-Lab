@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
-import { base } from '../navigation'
+import { ApiError } from '../services/api'
+import { promptguard } from '../services/promptguard'
 
 const tools = {
   predict: 'Scan prompt',
@@ -11,6 +12,8 @@ const tools = {
 }
 
 export function Tool({ endpoint }: { endpoint: keyof typeof tools }) {
+  const pending = useRef<AbortController | null>(null)
+  useEffect(() => () => pending.current?.abort(), [])
   const [text, setText] = useState('')
   const [result, setResult] = useState('')
   const [error, setError] = useState('')
@@ -24,26 +27,23 @@ export function Tool({ endpoint }: { endpoint: keyof typeof tools }) {
     setBusy(true)
     setResult('')
     setError('')
+    const controller = new AbortController()
+    pending.current = controller
+    const { signal } = controller
     try {
-      const response = await fetch(base + '/api/v1/' + endpoint, {
-        signal: AbortSignal.timeout(15000),
-        ...(metrics ? {} : {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(batch ? { texts } : { text }),
-        }),
-      })
-      if (response.status === 429) {
-        setError('Rate limit reached. Retry in ' + (response.headers.get('Retry-After') ?? 60) + ' seconds.')
-        return
+      const actions = {
+        metrics: () => promptguard.metrics(signal),
+        batch: () => promptguard.batch(texts, signal),
+        predict: () => promptguard.predict(text, signal),
+        explain: () => promptguard.explain(text, 10, signal),
       }
-      const data = await response.json()
-      if (!response.ok) setError(data.error?.message ?? 'Request failed.')
-      else setResult(JSON.stringify(data, null, 2))
-    } catch {
-      setError('API unavailable. Check the local server and retry.')
+      const data = await actions[endpoint]()
+      if (!signal.aborted) setResult(JSON.stringify(data, null, 2))
+    } catch (err) {
+      if (!signal.aborted) setError(err instanceof ApiError ? err.message : 'Request failed.')
     } finally {
-      setBusy(false)
+      pending.current = null
+      if (!signal.aborted) setBusy(false)
     }
   }
   return (
