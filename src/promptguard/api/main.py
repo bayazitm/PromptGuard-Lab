@@ -162,11 +162,49 @@ def health_check(request: Request):
     )
 
 
-api.include_router(prediction.router)
-api.include_router(explanation.router)
-api.include_router(batch.router)
-api.include_router(model.router)
-api.include_router(metrics.router)
+RATE_LIMIT_RESPONSES = {
+    429: {
+        "model": ErrorResponse,
+        "description": "Request rate limit exceeded.",
+        "headers": {
+            "Retry-After": {
+                "description": (
+                    "Number of seconds before retrying."
+                ),
+                "schema": {
+                    "type": "integer",
+                    "minimum": 1,
+                },
+            },
+        },
+    },
+}
+
+
+api.include_router(
+    prediction.router,
+    responses=RATE_LIMIT_RESPONSES,
+)
+
+api.include_router(
+    explanation.router,
+    responses=RATE_LIMIT_RESPONSES,
+)
+
+api.include_router(
+    batch.router,
+    responses=RATE_LIMIT_RESPONSES,
+)
+
+api.include_router(
+    model.router,
+    responses=RATE_LIMIT_RESPONSES,
+)
+
+api.include_router(
+    metrics.router,
+    responses=RATE_LIMIT_RESPONSES,
+)
 
 
 app = configure_security(api)

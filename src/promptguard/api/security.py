@@ -3,6 +3,7 @@ import os
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+from promptguard.api.rate_limit import RateLimitMiddleware
 
 
 SECURITY_HEADERS = {
@@ -73,14 +74,17 @@ class SecurityHeadersMiddleware:
 
 
 def configure_security(app: ASGIApp) -> ASGIApp:
-    """Configure CORS and HTTP security headers."""
+    """Configure rate limiting, CORS and security headers."""
+
+    rate_limited_app = RateLimitMiddleware(app)
 
     cors_app = CORSMiddleware(
-        app=app,
+        app=rate_limited_app,
         allow_origins=get_allowed_origins(),
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type", "Accept"],
+        expose_headers=["Retry-After"],
         max_age=600,
     )
 
