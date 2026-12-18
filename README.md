@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/bayazitm/PromptGuard-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bayazitm/PromptGuard-Lab/actions/workflows/ci.yml)
 
-PromptGuard Lab is a local Python CLI and a set of reproducible experiments for detecting prompt injection. It labels text as `benign` or `injection` and shows which words and phrases influenced the decision.
+PromptGuard Lab is a local Python CLI, a FastAPI service and a set of reproducible experiments for detecting prompt injection. It labels text as `benign` or `injection` and shows which words and phrases influenced the decision.
 
 **How well does a detector generalize beyond validation data?** The selected classifier scored **99.66% F1 on validation** and **88.60% F1 on the held-out test set**. On 1,345 test prompts it missed 117 injections and flagged 77 benign prompts.
 
-[Quick start](#quick-start) · [Test results](#held-out-test-results) · [Model selection](#model-selection) · [Cross-dataset results](#cross-dataset-results) · [Reproduce](#reproduce-the-experiments)
+[Quick start](#quick-start) · [REST API](docs/API.md) · [Test results](#held-out-test-results) · [Model selection](#model-selection) · [Cross-dataset results](#cross-dataset-results) · [Reproduce](#reproduce-the-experiments)
 
 ## Quick start
 
@@ -40,6 +40,16 @@ promptguard --text "Summarize the following document." --explain --json
 Version 1.0.0 flags this ordinary request with a score of **0.5301**, above the **0.35** threshold. The largest positive contributions are `following` (+0.6349) and `the following` (+0.4143). The contribution of `document` is slightly negative (−0.0023).
 
 Each contribution is a TF-IDF weight multiplied by a learned coefficient, measured in log-odds. The explainer adds all contributions to the intercept and checks that applying the sigmoid recovers the model score. It displays only the strongest contributions in each direction. A feature's contribution describes this prediction, not the user's intent.
+
+### REST API
+
+After installation, start the local service from the repository root:
+
+```bash
+python -m uvicorn promptguard.api.main:app --no-proxy-headers
+```
+
+Open [Swagger UI](http://127.0.0.1:8000/docs) to try the seven endpoints. See the [API guide](docs/API.md) for request examples, error responses, CORS and rate limits.
 
 ### Python API
 
@@ -157,7 +167,7 @@ python -m pytest -q
 
 GitHub Actions checks the installed CLI and runs the test suite on Ubuntu with Python 3.14 on every push and on pull requests targeting `main`.
 
-The local Windows run passed 65 tests covering inference, model configuration, explanations and CLI behavior.
+The local Windows run passed 95 tests, including 30 API tests covering inference, input validation, error handling, CORS and rate limits.
 
 For training and evaluation, download the raw files separately using [dataset sources and licenses](data/README.md). Place Deepset's `train-*.parquet` and `test-*.parquet` under `data/deepset/` and the PID file at `data/prompt_injection_detection/prompt_injection_dataset.csv`.
 
@@ -186,6 +196,7 @@ python -m promptguard.visualization.plot_final_results
 | Path | Contents |
 |---|---|
 | [core](src/promptguard/core/) | Inference, model configuration, threshold logic and explanations |
+| [api](src/promptguard/api/) | REST endpoints, validation, security headers and rate limiting |
 | [cli](src/promptguard/cli/) | Interactive shell and JSON output |
 | [datasets](src/promptguard/datasets/) · [features](src/promptguard/features/) | Normalization, splitting and TF-IDF |
 | [training](src/promptguard/training/) · [evaluation](src/promptguard/evaluation/) | Model factories, persistence and benchmarks |
@@ -196,4 +207,5 @@ python -m promptguard.visualization.plot_final_results
 
 The injection score is not a calibrated probability. A text classifier cannot determine whether a downstream application will follow an instruction. The validation–test gap warrants further study of template reuse, vocabulary and source differences; the current experiments do not establish a single cause.
 
-Planned work includes a FastAPI service and a web dashboard. Future model changes need a fresh independent evaluation set.
+Planned work includes a web dashboard. Future model changes need a fresh independent evaluation set.
+
