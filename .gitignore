@@ -14,3 +14,7 @@ htmlcov/
 *.egg-info/
 build/
 dist/
+# Environment configuration
+.env
+.env.*
+!.env.example
