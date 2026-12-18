@@ -1,3 +1,4 @@
+import { Explainability } from './pages/Explainability'
 import { useState } from 'react'
 import { Scanner } from './pages/Scanner'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
@@ -13,7 +14,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Overview />} />
           <Route path="scanner" element={<Scanner onExplain={setDraft} />} />
-          <Route path="explain" element={<Tool key="explain" endpoint="explain" initialText={draft} clearDraft={setDraft} />} />
+          <Route path="explain" element={<Explainability initialText={draft} clearDraft={setDraft} />} />
           <Route path="batch" element={<Tool key="batch" endpoint="batch" />} />
           <Route path="performance" element={<Tool key="metrics" endpoint="metrics" />} />
           <Route path="*" element={<Navigate replace to="/" />} />

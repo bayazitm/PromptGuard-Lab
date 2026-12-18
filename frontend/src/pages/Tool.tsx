@@ -5,22 +5,18 @@ import { ApiError } from '../services/api'
 import { promptguard } from '../services/promptguard'
 
 const tools = {
-  explain: 'Explain prediction',
   batch: 'Analyze batch',
   metrics: 'Load test results',
 }
 
 interface ToolProps {
   endpoint: keyof typeof tools
-  initialText?: string
-  clearDraft?: (text: string) => void
 }
 
-export function Tool({ endpoint, initialText = '', clearDraft }: ToolProps) {
-  useEffect(() => { clearDraft?.('') }, [clearDraft])
+export function Tool({ endpoint }: ToolProps) {
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
-  const [text, setText] = useState(initialText)
+  const [text, setText] = useState('')
   const [result, setResult] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -40,7 +36,6 @@ export function Tool({ endpoint, initialText = '', clearDraft }: ToolProps) {
       const actions = {
         metrics: () => promptguard.metrics(signal),
         batch: () => promptguard.batch(texts, signal),
-        explain: () => promptguard.explain(text, 10, signal),
       }
       const data = await actions[endpoint]()
       if (!signal.aborted) setResult(JSON.stringify(data, null, 2))
