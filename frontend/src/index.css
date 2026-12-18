@@ -1,71 +1,35 @@
-:root {
-  font-family: Inter, system-ui, sans-serif;
-  color: #f1f5f9;
-  background-color: #080d17;
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
-  color-scheme: dark;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --color-canvas: #080d17;
+  --color-panel: #0d1624;
+  --color-raised: #142134;
+  --color-line: #243248;
+  --color-ink: #f1f5f9;
+  --color-muted: #a0b0c6;
+  --color-brand: #2dd4bf;
+  --color-benign: #4ade80;
+  --color-injection: #fb7185;
+  --radius-panel: 1rem;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-main {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-}
-
-.welcome {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 2rem;
-}
-
-.logo {
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  border: 2px solid #2dd4bf;
-  border-radius: 20px;
-  color: #2dd4bf;
-  font-family: monospace;
-  font-size: 2rem;
-  font-weight: 700;
-}
-
-h1 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  letter-spacing: -0.05em;
-}
-
-p {
-  margin: 0;
-  color: #94a3b8;
-  font-size: 1.125rem;
-}
-
-.version {
-  margin-top: 1.5rem;
-  padding: 0.375rem 0.875rem;
-  border: 1px solid #1e3341;
-  border-radius: 999px;
-  background-color: #0d1e29;
-  color: #2dd4bf;
-  font-family: monospace;
-  font-size: 0.8125rem;
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply min-h-dvh bg-canvas font-sans text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-brand;
+  }
+  ::selection {
+    @apply bg-brand text-canvas;
+  }
 }
